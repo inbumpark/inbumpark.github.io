@@ -15,84 +15,60 @@
   <style>
     /* Personal page specific styles */
     .record-gallery-container {
-      max-width: 1200px;
-      margin: 1rem auto;
+      max-width: 1000px;
+      margin: 1rem auto 4rem;
       padding: 0 20px;
-      min-height: 80vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
     }
 
     .record-gallery-title {
+      display: block;
       font-family: 'PT Serif', serif;
       font-size: 1.0rem;
       font-weight: 400;
       color: var(--text-color);
-      margin-bottom: 2rem;
+      margin: 1rem 0 2.5rem;
       text-align: center;
     }
 
-    .record-carousel-wrapper {
-      perspective: 800px;
-      width: 100%;
-      height: 400px;
-      position: relative;
-      margin: 0.5rem 0 2rem 0;
-    }
-
-    .record-carousel {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    .record-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 2.5rem 2rem;
     }
 
     .record-item {
-      position: absolute;
-      width: 300px;
-      height: 300px;
-      left: 50%;
-      top: 50%;
-      margin-left: -150px;
-      margin-top: -150px;
-      transform-style: preserve-3d;
-      transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), scale 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-      cursor: pointer;
-      transform-origin: center center;
-    }
-
-    .record-item.active {
-      z-index: 10;
-      opacity: 1;
-      transform: translateZ(0) scale(1.2) !important;
-    }
-
-    .record-item.inactive {
-      opacity: 0.4;
-      transform: translateZ(-200px) scale(0.7) !important;
-      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
     }
 
     .record-disc {
       width: 100%;
-      height: 100%;
+      max-width: 220px;
+      aspect-ratio: 1 / 1;
       border-radius: 50%;
       background: radial-gradient(circle at center, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%);
       position: relative;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25),
                   inset 0 0 60px rgba(0, 0, 0, 0.5);
-      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), 
-                  box-shadow 0.6s ease;
       overflow: hidden;
+      animation: spin 4s linear infinite paused;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .record-disc:hover,
+    .record-item:focus-visible .record-disc {
+      animation-play-state: running;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35),
+                  inset 0 0 80px rgba(0, 0, 0, 0.6);
     }
 
     .record-cover {
       position: absolute;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -100,37 +76,12 @@
       z-index: 1;
     }
 
-    .record-item.active .record-disc {
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 
-                  inset 0 0 80px rgba(0, 0, 0, 0.6);
-    }
-
-    .record-label {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
-      z-index: 2;
-      border: 2px solid rgba(255, 255, 255, 0.1);
-    }
-
     .record-grooves {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      inset: 0;
       border-radius: 50%;
-      background-image: 
+      z-index: 2;
+      background-image:
         repeating-conic-gradient(
           from 0deg,
           transparent 0deg 0.5deg,
@@ -138,73 +89,41 @@
         );
     }
 
-    .record-title {
+    .record-label {
       position: absolute;
-      bottom: -50px;
+      top: 50%;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate(-50%, -50%);
+      width: 27%;
+      height: 27%;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.3);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+      z-index: 3;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .record-title {
+      margin-top: 1rem;
       font-family: 'Montserrat', sans-serif;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 500;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
+      line-height: 1.35;
       color: var(--text-color);
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      text-align: center;
+    }
+
+    .record-item:hover .record-title {
+      color: var(--link-hover-color);
     }
 
     .record-location {
-      position: absolute;
-      bottom: -70px;
-      left: 50%;
-      transform: translateX(-50%);
+      margin-top: 0.25rem;
       font-family: 'Montserrat', sans-serif;
       font-size: 13px;
-      font-weight: 300;
+      font-weight: 400;
       letter-spacing: 0.3px;
       color: var(--muted-text-color);
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      text-align: center;
-    }
-
-    .record-item.active .record-title,
-    .record-item.active .record-location {
-      opacity: 1;
-    }
-
-
-    .close-video:hover {
-      background: var(--link-hover-color);
-    }
-
-    .scroll-hint {
-      text-align: center;
-      margin-top: 2rem;
-      color: var(--muted-text-color);
-      font-family: 'PT Serif', serif;
-      font-style: italic;
-      font-size: 0.95rem;
-    }
-
-    .scroll-hint i {
-      margin-right: 0.5rem;
-      animation: bounce 2s infinite;
-    }
-
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-
-    .record-spinner {
-      animation: spin 8s linear infinite;
-    }
-
-    .record-item.active .record-spinner {
-      animation: spin 6s linear infinite;
     }
 
     @keyframes spin {
@@ -212,147 +131,18 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Scroll controls */
-    .scroll-controls {
-      display: flex;
-      justify-content: center;
-      gap: 2rem;
-      margin-top: 3rem;
-      position: relative;
-      z-index: 20;
-    }
-
-    .scroll-btn {
-      background: var(--link-color);
-      color: white;
-      border: none;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.3s ease;
-      font-family: 'PT Serif', serif;
-      box-shadow: 0 4px 15px rgba(122, 165, 31, 0.3);
-    }
-
-    .scroll-btn:hover {
-      background: var(--link-hover-color);
-      transform: scale(1.15);
-      box-shadow: 0 6px 20px rgba(122, 165, 31, 0.4);
-    }
-
-    .scroll-btn:active {
-      transform: scale(1.05);
-    }
-
-    .scroll-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: scale(1);
-    }
-
-    /* Responsive design */
-    @media (max-width: 768px) {
-      .record-gallery-container {
-        margin: 0.75rem auto;
-        padding: 0 16px;
-      }
-
-      .record-gallery-title {
-        font-size: 1.0rem;
-        margin-bottom: 1.5rem;
-        padding: 0 8px;
-      }
-
-      .record-carousel-wrapper {
-        height: 480px;
-        margin: 0.5rem 0 1.5rem 0;
-      }
-
-      .record-item {
-        width: 220px;
-        height: 220px;
-        margin-left: -110px;
-        margin-top: -110px;
-      }
-
-      .record-title {
-        font-size: 14px;
-        bottom: -56px;
-        white-space: normal;
-        max-width: 90vw;
-        line-height: 1.35;
-      }
-
-      .record-location {
-        font-size: 12px;
-        bottom: -88px;
-        white-space: normal;
-        max-width: 90vw;
-        line-height: 1.35;
-      }
-
-      .record-label {
-        width: 70px;
-        height: 70px;
-      }
-
-      .scroll-controls {
-        margin-top: 2rem;
-        gap: 1.5rem;
-      }
-
-      .scroll-btn {
-        width: 50px;
-        height: 50px;
-        font-size: 1.2rem;
-      }
-
-      .scroll-hint {
-        font-size: 0.85rem;
-        margin-top: 1.5rem;
-        padding: 0 16px;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      .record-disc { animation: none; }
     }
 
     @media (max-width: 480px) {
-      .record-carousel-wrapper {
-        height: 440px;
+      .record-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.75rem 1rem;
       }
 
-      .record-item {
-        width: 180px;
-        height: 180px;
-        margin-left: -90px;
-        margin-top: -90px;
-      }
-
-      .record-label {
-        width: 60px;
-        height: 60px;
-      }
-
-      .record-title {
-        font-size: 12px;
-        bottom: -52px;
-        line-height: 1.35;
-      }
-
-      .record-location {
-        font-size: 11px;
-        bottom: -80px;
-        line-height: 1.35;
-      }
-
-      .scroll-btn {
-        width: 44px;
-        height: 44px;
-        font-size: 1rem;
-      }
+      .record-title { font-size: 13px; }
+      .record-location { font-size: 11px; }
     }
   </style>
 </head>
@@ -371,26 +161,10 @@
   <div class="main-content">
     <div class="record-gallery-container">
       <heading class="record-gallery-title">Welcome to my non-research website, where I dance a little...<br>
-        Click on each record to see some of my choreography.</heading>
+        Click on a record to see some of my choreography.</heading>
       
-      <div class="record-carousel-wrapper">
-        <div class="record-carousel" id="recordCarousel">
-          <!-- Records will be dynamically inserted here -->
-        </div>
-      </div>
-
-      <div class="scroll-controls">
-        <button class="scroll-btn" id="prevBtn" aria-label="Previous record">
-          <i class="fas fa-chevron-left"></i>
-        </button>
-        <button class="scroll-btn" id="nextBtn" aria-label="Next record">
-          <i class="fas fa-chevron-right"></i>
-        </button>
-      </div>
-
-      <div class="scroll-hint">
-        <i class="fas fa-mouse"></i>
-        Use arrows to navigate
+      <div class="record-grid" id="recordGrid">
+        <!-- Records will be dynamically inserted here -->
       </div>
     </div>
   </div>
@@ -401,181 +175,79 @@
         choreographer: "'Bounce' with Brooke Forrey",
         location: "2XS Fall Barnite 2024",
         videoUrl: "https://youtu.be/2w1g4RnjA1Y?si=h-9t-zhsfH-VvcGM&t=118",
-        albumCover: "https://t2.genius.com/unsafe/689x689/https%3A%2F%2Fimages.genius.com%2Fb3d961eee4c22feebc80b2a3495cb620.1000x1000x1.png" // Replace with your album cover image URL
+        albumCover: "https://t2.genius.com/unsafe/689x689/https%3A%2F%2Fimages.genius.com%2Fb3d961eee4c22feebc80b2a3495cb620.1000x1000x1.png"
       },
       {
         choreographer: "'Church' with Chase Braun",
         location: "2XS Fall Barnite 2024",
         videoUrl: "https://youtu.be/2w1g4RnjA1Y?si=e-vuulYubsIfsstZ&t=305",
-        albumCover: "https://t2.genius.com/unsafe/689x689/https%3A%2F%2Fimages.genius.com%2Fcf73b3c0367ce45f5a6bebbc8b65ed71.1000x1000x1.jpg" // Replace with your album cover image URL
+        albumCover: "https://t2.genius.com/unsafe/689x689/https%3A%2F%2Fimages.genius.com%2Fcf73b3c0367ce45f5a6bebbc8b65ed71.1000x1000x1.jpg"
+      },
+      {
+        choreographer: "'GIRLS' with Erica Yeoh",
+        location: "UNCO 2025",
+        videoUrl: "https://www.instagram.com/reel/DFqv6zDMG55/",
+        albumCover: "https://i.scdn.co/image/ab67616d0000b2739454d875c64ae0376b4b59bb"
       },
       {
         choreographer: "'Role Model' with Malana Mentier",
         location: "Urbanite CHI 2025",
         videoUrl: "https://youtu.be/zqGiJDaVfbs?si=ZHRRHb7z4C3k7LR4&t=187",
-        albumCover: "https://t2.genius.com/unsafe/689x689/https%3A%2F%2Fimages.genius.com%2F72495da0e1a25a89a23c56ba823e5b1d.1000x1000x1.jpg" // Replace with your album cover image URL
+        albumCover: "https://t2.genius.com/unsafe/689x689/https%3A%2F%2Fimages.genius.com%2F72495da0e1a25a89a23c56ba823e5b1d.1000x1000x1.jpg"
       },
       {
         choreographer: "'On & On'",
         location: "Day One 2025",
         videoUrl: "https://www.instagram.com/dayone.dmv/reel/DSqoYcJj-HE/",
-        albumCover: "https://t2.genius.com/unsafe/689x689/https%3A%2F%2Fimages.genius.com%2F182aaa3e12742468a844558f9073093a.1000x1000x1.png" // Replace with your album cover image URL
+        albumCover: "https://t2.genius.com/unsafe/689x689/https%3A%2F%2Fimages.genius.com%2F182aaa3e12742468a844558f9073093a.1000x1000x1.png"
       },
       {
         choreographer: "'Anotha Luva'",
         location: "Day One 2026",
-        videoUrl: "https://www.instagram.com/reel/DaqOggCuXyg/?stkn=NDNpcXRldW92aDl2",
+        videoUrl: "https://www.instagram.com/reel/DaqOggCuXyg/",
         albumCover: "https://t2.genius.com/unsafe/600x600/https%3A%2F%2Fimages.genius.com%2F1ec0f09e36e23634ee2d68a355da2a5b.1000x1000x1.png"
       }
     ];
 
-    let currentIndex = 0;
-    const carousel = document.getElementById('recordCarousel');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
+    const grid = document.getElementById('recordGrid');
 
-    // Initialize records
-    function initRecords() {
-      performances.forEach((performance, index) => {
-        const recordItem = document.createElement('div');
-        recordItem.className = 'record-item';
-        recordItem.dataset.index = index;
-        
-        // Position records in a horizontal line, with active one centered
-        const spacing = 350; // Horizontal spacing between circular records
-        const offset = (index - currentIndex) * spacing;
-        
-        recordItem.style.transform = `translateX(${offset}px) translateZ(0)`;
-        
-        recordItem.innerHTML = `
-          <div class="record-disc record-spinner">
-            <img src="${performance.albumCover}" alt="Album Cover" class="record-cover" onerror="this.style.display='none';">
-            <div class="record-grooves"></div>
-            <div class="record-label"></div>
-          </div>
-          <div class="record-title">${performance.choreographer}</div>
-          <div class="record-location">${performance.location || ''}</div>
-        `;
-        
-        recordItem.addEventListener('click', () => {
-          if (index === currentIndex) {
-            // Open YouTube video in new tab
-            const watchUrl = getWatchUrl(performance.videoUrl);
-            window.open(watchUrl, '_blank');
-          } else {
-            // If clicking on a non-active record, navigate to it
-            currentIndex = index;
-            updateRecords();
-          }
-        });
-        carousel.appendChild(recordItem);
-      });
-      
-      updateRecords();
-    }
-
-    function updateRecords() {
-      const records = document.querySelectorAll('.record-item');
-      records.forEach((record, index) => {
-        const spacing = 350; // Spacing between circular records
-        const offset = (index - currentIndex) * spacing;
-        
-        record.classList.remove('active', 'inactive');
-        if (index === currentIndex) {
-          record.classList.add('active');
-          record.style.transform = `translateX(${offset}px) translateZ(0) scale(1.2)`;
-        } else {
-          record.classList.add('inactive');
-          record.style.transform = `translateX(${offset}px) translateZ(-200px) scale(0.7)`;
-        }
-      });
-    }
-
-    function rotateCarousel() {
-      updateRecords();
-    }
-
-    // Extract video ID from various YouTube URL formats and create watch/embed URLs
+    // Extract video ID from various YouTube URL formats
     function getVideoId(url) {
-      // Handle youtu.be format
-      let match = url.match(/youtu\.be\/([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-        return match[1];
-      }
-      // Handle embed format
-      match = url.match(/embed\/([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-        return match[1];
-      }
-      // Handle watch format
-      match = url.match(/[?&]v=([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-        return match[1];
+      const patterns = [/youtu\.be\/([a-zA-Z0-9_-]+)/, /embed\/([a-zA-Z0-9_-]+)/, /[?&]v=([a-zA-Z0-9_-]+)/];
+      for (const pattern of patterns) {
+        const match = url.match(pattern);
+        if (match) return match[1];
       }
       return null;
     }
 
     function getWatchUrl(url) {
       const videoId = getVideoId(url);
-      if (!videoId) return url; // Fallback to original URL
-      
-      // Extract time parameter (t= or start=)
+      if (!videoId) return url; // Non-YouTube links (e.g. Instagram) open as-is
+
       const timeMatch = url.match(/[?&](?:t|start)=(\d+)/);
       const timeParam = timeMatch ? `&t=${timeMatch[1]}` : '';
-      
       return `https://www.youtube.com/watch?v=${videoId}${timeParam}`;
     }
 
-
-    function nextRecord() {
-      currentIndex = (currentIndex + 1) % performances.length;
-      rotateCarousel();
-    }
-
-    function prevRecord() {
-      currentIndex = (currentIndex - 1 + performances.length) % performances.length;
-      rotateCarousel();
-    }
-
-    // Event listeners
-    prevBtn.addEventListener('click', prevRecord);
-    nextBtn.addEventListener('click', nextRecord);
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') prevRecord();
-      if (e.key === 'ArrowRight') nextRecord();
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        const watchUrl = getWatchUrl(performances[currentIndex].videoUrl);
-        window.open(watchUrl, '_blank');
-      }
+    performances.forEach((performance) => {
+      const record = document.createElement('a');
+      record.className = 'record-item';
+      record.href = getWatchUrl(performance.videoUrl);
+      record.target = '_blank';
+      record.rel = 'noopener';
+      record.innerHTML = `
+        <div class="record-disc">
+          <img src="${performance.albumCover}" alt="" class="record-cover" onerror="this.style.display='none';">
+          <div class="record-grooves"></div>
+          <div class="record-label"></div>
+        </div>
+        <div class="record-title">${performance.choreographer}</div>
+        <div class="record-location">${performance.location || ''}</div>
+      `;
+      grid.appendChild(record);
     });
 
-    // Touch swipe support
-    let touchStartX = 0;
-    let touchEndX = 0;
-    
-    carousel.parentElement.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    });
-    
-    carousel.parentElement.addEventListener('touchend', (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      handleSwipe();
-    });
-    
-    function handleSwipe() {
-      if (touchEndX < touchStartX - 50) {
-        nextRecord();
-      }
-      if (touchEndX > touchStartX + 50) {
-        prevRecord();
-      }
-    }
-
-    // Initialize
-    initRecords();
   </script>
 </body>
 </html> 
