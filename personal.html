@@ -14,8 +14,9 @@
   <link rel="icon" href="data/fox-svgrepo-com.svg" type="image/svg+xml">
   <style>
     /* Personal page specific styles */
+
     .record-gallery-container {
-      max-width: 1000px;
+      max-width: 820px;
       margin: 1rem auto 4rem;
       padding: 0 20px;
     }
@@ -32,8 +33,14 @@
 
     .record-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 2.5rem 2rem;
+    }
+
+    @media (max-width: 700px) {
+      .record-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      }
     }
 
     .record-item {
@@ -47,7 +54,7 @@
 
     .record-disc {
       width: 100%;
-      max-width: 220px;
+      max-width: 240px;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       background: radial-gradient(circle at center, #2a2a2a 0%, #1a1a1a 40%, #0a0a0a 100%);
